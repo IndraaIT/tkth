@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year Aleyaa 🎉</title>
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #0f2027, #203a43, #000);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+}
+
+/* Balon */
+#balloon {
+    width: 160px;
+    height: 200px;
+    background: radial-gradient(circle at 30% 30%, #fff3, red);
+    border-radius: 50% 50% 50% 50%;
+    position: relative;
+    cursor: pointer;
+    animation: float 2s ease-in-out infinite;
+    box-shadow: 0 0 40px rgba(255,0,0,0.7);
+}
+
+#balloon::after {
+    content: "";
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    width: 4px;
+    height: 40px;
+    background: white;
+}
+
+@keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+    100% { transform: translateY(0); }
+}
+
+/* Pesan */
+#message {
+    position: absolute;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: 1s ease;
+}
+
+#message.show {
+    opacity: 1;
+    transform: scale(1);
+}
+
+h1 {
+    font-size: 3em;
+    color: gold;
+    text-shadow: 0 0 20px gold;
+}
+
+p {
+    font-size: 1.3em;
+}
+
+/* Confetti */
+.confetti {
+    position: absolute;
+    width: 8px;
+    height: 14px;
+    background: hsl(var(--hue),100%,50%);
+    animation: fall 3s linear forwards;
+}
+
+@keyframes fall {
+    from { transform: translateY(-100px) rotate(0); }
+    to { transform: translateY(110vh) rotate(720deg); }
+}
+</style>
+</head>
+<body>
+
+<div id="balloon" title="Klik balonnya 🎈"></div>
+
+<div id="message">
+    <h1>🎆 Happy New Year 🎆</h1>
+    <h1>Aleyyaa ✨</h1>
+    <p>Semoga tahun baru membawa<br>kebahagiaan, kesehatan,<br>dan semua impianmu terwujud 💖</p>
+</div>
+
+<script>
+const balloon = document.getElementById("balloon");
+const message = document.getElementById("message");
+
+/* Sound (tanpa file) */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function popSound() {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.6, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.15);
+}
+
+function partySound() {
+    for (let i = 0; i < 6; i++) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 500 + i * 200;
+        gain.gain.value = 0.1;
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + i * 0.15);
+        osc.stop(audioCtx.currentTime + i * 0.15 + 0.3);
+    }
+}
+
+function confettiBoom() {
+    for (let i = 0; i < 120; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * window.innerWidth + "px";
+        c.style.setProperty("--hue", Math.random() * 360);
+        c.style.animationDuration = (2 + Math.random()) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+    }
+}
+
+balloon.addEventListener("click", () => {
+    popSound();
+    partySound();
+    confettiBoom();
+    balloon.style.display = "none";
+    message.classList.add("show");
+});
+</script>
+
+</body>
+</html>
